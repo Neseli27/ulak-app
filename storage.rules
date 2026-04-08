@@ -1,0 +1,15 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Varsayılan: hiçbir erişim yok
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /chat_files/{userId}/{allPaths=**} {
+      // Sadece giriş yapmış kullanıcılar kendi klasörüne dosya yükleyebilir ve okuyabilir
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
